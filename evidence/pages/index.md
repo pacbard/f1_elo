@@ -1,193 +1,133 @@
 ---
 title: F1 Elo Ratings 🏎️
+sidebar_position: 1
 ---
 
+# F1 Elo Ratings 🏎️
+
 ```sql seasons
-select distinct year from race order by year desc
+select distinct year from elo_driver order by year desc
 ```
 
-<Dropdown data={seasons} name=season value=year defaultValue={[2026]} title=Season/>
+{% dropdown data="seasons" id="season" value_column="year" order="year desc" select_first=true title="Season" /%}
 
-# Races
 ```sql races
 select
+  race.id,
   race.round,
   race.date,
   race.official_name,
-  race.short_name,
-  race.grand_prix_id,
-  '/race/' || cast(race.year as int) || '/' || cast(race.round as int) as race_link,
-  from f1_results.race
+  grand_prix.short_name,
+  '/race?race=' || race.id as race_link
+from race
+  join grand_prix on grand_prix.id = race.grand_prix_id
 where
-    race.year = ${inputs.season.value}
-    and race.round <= (select max(round) from f1_results.elo_driver where year = ${inputs.season.value})
-order by race.year desc, race.round
+  race.year = {{season}}
+  and race.round <= (select max(round) from elo_driver where year = {{season}})
 ```
-
-<DataTable data={races} link=race_link rows=all>
-  <Column id=round/>
-  <Column id=date/>
-  <Column id=short_name title=Name/>
-</DataTable>
-
-# Driver Standings
 
 ```sql driver_standings
 select
-  driver.*,
   driver.name as driver_name,
-  row_number() over (order by elo.year, elo.round) as race_order,
   elo.year,
   elo.round,
   race.date,
-  race.official_name,
-  race.short_name,
-  race.grand_prix_id,
+  grand_prix.short_name,
   elo.driver_id,
   elo.elo,
-  elo_change,
+  elo.elo_change,
   elo.R,
   elo.E,
-  '/race/' || cast(race.year as int) || '/' || cast(race.round as int) as race_link,
-  dense_rank() over (order by race_id desc) as season_standings
-from f1_results.driver
-  join f1_results.elo_driver as elo on driver.id = elo.driver_id
-  join f1_results.race on race.id = elo.race_id
+  '/race?race=' || race.id as race_link,
+  '/driver?driver=' || driver.id as driver_link
+from driver
+  join elo_driver as elo on driver.id = elo.driver_id
+  join race on race.id = elo.race_id
+  join grand_prix on grand_prix.id = race.grand_prix_id
 where
-    race.year = ${inputs.season.value}
-order by race.year desc, race.round desc
+  race.year = {{season}}
 ```
-
-<DataTable data={driver_standings} link=race_link sort="elo desc" rows=all groupBy=driver_name groupsOpen=false subtotals=true>
-  <Column id=short_name/>
-  <Column id=elo totalAgg=mean fmt=num0/>
-  <Column id=elo_change totalAgg=sum contentType=delta fmt=num1/>
-  <Column id=R totalAgg=sum title="HtH Wins" fmt=num0/>
-  <Column id=E totalAgg=sum title="HtH Expected" fmt=num1/>
-</DataTable>
-
-<Details title='Progress Chart'>
-
-```sql timeline
-select * from ${driver_standings} 
-```
-
-```sql chart
-select
-  floor(min(elo) / 20) * 20 as yMin,
-  ceiling(max(elo) / 20) * 20 as yMax
-from ${timeline}
-```
-
-<LineChart
-  data={timeline}
-  x=round
-  y=elo
-  series=driver_name
-  step=true
-  chartAreaHeight=500
-  yMin={chart[0].yMin}
-  yMax={chart[0].yMax}
-  echartsOptions={{
-      dataZoom: {
-          show: true,
-          bottom: 10
-      },
-      grid: {
-          bottom: 50
-      }
-  }}
-/>
-
-</Details>
-
-# Constructor Standings
 
 ```sql team_standings
 select
-  constructor.*,
   constructor.name as constructor_name,
-  row_number() over (order by elo.year, elo.round) as race_order,
   elo.year,
   elo.round,
   race.date,
-  race.official_name,
-  race.short_name,
-  race.grand_prix_id,
-  elo.constructor_id,
-  elo.elo,
-  elo_change,
-  elo.R,
-  elo.E,
-  '/race/' || race.year || '/' || race.round as race_link,
-  dense_rank() over (order by race_id desc) as season_standings
-  from f1_results.constructor
-  join f1_results.elo_constructor as elo on constructor.id = elo.constructor_id
-  join f1_results.race on race.id = elo.race_id
-where
-    race.year = ${inputs.season.value}
-order by race.year desc, race.round desc
-```
-
-<DataTable data={team_standings} link=race_link sort="elo desc" rows=all groupBy=constructor_name groupsOpen=false subtotals=true>
-  <Column id=short_name/>
-  <Column id=elo totalAgg=mean fmt=num0/>
-  <Column id=elo_change totalAgg=sum contentType=delta fmt=num1/>
-  <Column id=R totalAgg=sum title="HtH Wins" fmt=num0/>
-  <Column id=E totalAgg=sum title="HtH Expected" fmt=num1/>
-</DataTable>
-
-<Details title='Progress Chart'>
-
-```sql constructor
-select
-  constructor.*,
-  constructor.name as constructor_name,
-  row_number() over (order by elo.year, elo.round) as race_order,
-  elo.year,
-  elo.round,
-  race.date,
-  race.official_name,
-  race.short_name,
-  race.grand_prix_id,
+  grand_prix.short_name,
   elo.constructor_id,
   elo.elo,
   elo.elo_change,
   elo.R,
   elo.E,
-  from f1_results.constructor
-  join f1_results.elo_constructor as elo on constructor.id = elo.constructor_id
-  join f1_results.race on race.id = elo.race_id
+  '/race?race=' || race.id as race_link,
+  '/team?team=' || constructor.id as team_link
+from constructor
+  join elo_constructor as elo on constructor.id = elo.constructor_id
+  join race on race.id = elo.race_id
+  join grand_prix on grand_prix.id = race.grand_prix_id
 where
-    race.year = ${inputs.season.value}
-order by race.year desc, race.round desc
+  race.year = {{season}}
 ```
 
-```sql constructor_chart
-select
-  floor(min(elo) / 20) * 20 as yMin,
-  ceiling(max(elo) / 20) * 20 as yMax
-from ${constructor}
-```
+## Races
 
-<LineChart
-  data={constructor}
-  x=round
-  y=elo
-  series=constructor_name
-  step=true
-  chartAreaHeight=500
-  yMin={constructor_chart[0].yMin}
-  yMax={constructor_chart[0].yMax}
-  echartsOptions={{
-      dataZoom: {
-          show: true,
-          bottom: 10
-      },
-      grid: {
-          bottom: 50
-      }
-  }}
-/>
+{% table data="races" page_size=30 subtotals=false %}
+  {% dimension value="round" fmt="num0" sort="asc" /%}
+  {% dimension value="date" date_grain="day" /%}
+  {% dimension value="short_name" title="Name" link="race_link" /%}
+{% /table %}
 
-</Details>
+## Driver Standings
+
+{% table data="driver_standings" subtotals=true collapsible=true show_total_row=false page_size=200 %}
+  {% dimension value="driver_name" title="Driver" link="driver_link" /%}
+  {% dimension value="short_name" title="Race" link="race_link" /%}
+  {% measure value="avg(elo)" title="Elo" fmt="num0" sort="desc" /%}
+  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
+  {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
+{% /table %}
+
+{% details title="Progress Chart" %}
+
+{% line_chart
+    data="driver_standings"
+    x="round"
+    y="avg(elo)"
+    series="driver_name"
+    height=500
+    line_options={step="end"}
+    handle_missing="gaps"
+    y_axis_options={fit_to_data=true title="Elo"}
+    echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
+/%}
+
+{% /details %}
+
+## Constructor Standings
+
+{% table data="team_standings" subtotals=true collapsible=true show_total_row=false page_size=200 %}
+  {% dimension value="constructor_name" title="Constructor" link="team_link" /%}
+  {% dimension value="short_name" title="Race" link="race_link" /%}
+  {% measure value="avg(elo)" title="Elo" fmt="num0" sort="desc" /%}
+  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
+  {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
+{% /table %}
+
+{% details title="Progress Chart" %}
+
+{% line_chart
+    data="team_standings"
+    x="round"
+    y="avg(elo)"
+    series="constructor_name"
+    height=500
+    line_options={step="end"}
+    handle_missing="gaps"
+    y_axis_options={fit_to_data=true title="Elo"}
+    echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
+/%}
+
+{% /details %}

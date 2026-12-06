@@ -1,3 +1,8 @@
+---
+title: Information
+sidebar_position: 7
+---
+
 # Information
 
 Inspired by this [YouTube Video](https://www.youtube.com/watch?v=U16a8tdrbII), I calculate the [Elo ratings](https://en.wikipedia.org/wiki/Elo_rating_system) for all F1 drivers.

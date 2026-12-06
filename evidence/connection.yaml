@@ -1,0 +1,3 @@
+type: duckdb
+# Built by the ETL in ../etl (etl.py + calculate_elo.py)
+path: ../etl/f1db_local.duckdb

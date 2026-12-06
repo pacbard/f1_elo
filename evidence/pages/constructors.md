@@ -1,74 +1,66 @@
+---
+title: Constructor Elo Ratings 🏁
+sidebar_position: 3
+---
+
 # Constructor Elo Ratings 🏁
 
 ```sql goat
 select
-  constructor.*,
+  constructor.id,
   constructor.name as constructor_name,
-  elo_constructor.elo as max_elo, 
-  race.short_name as race_name,
+  elo_constructor.elo as max_elo,
+  grand_prix.short_name as race_name,
   race.date as race_date,
-  '/team/' || constructor.id as constructor_link,
-  '/race/' || race.year::int || '/' || race.round::int as race_link
-from f1_results.constructor
-  join f1_results.elo_constructor on elo_constructor.constructor_id = constructor.id
-  join f1_results.race on race.id = elo_constructor.race_id
-qualify row_number() OVER (partition by elo_constructor.constructor_id ORDER BY elo_constructor.elo DESC) = 1; 
-order by max_elo desc
+  '/team?team=' || constructor.id as constructor_link,
+  '/race?race=' || race.id as race_link
+from constructor
+  join elo_constructor on elo_constructor.constructor_id = constructor.id
+  join race on race.id = elo_constructor.race_id
+  join grand_prix on grand_prix.id = race.grand_prix_id
+qualify row_number() over (partition by elo_constructor.constructor_id order by elo_constructor.elo desc) = 1
 ```
 
-<DataTable data={goat} wrapTitles=true link=constructor_link>
-  <Column id=constructor_name/>
-  <Column id=max_elo/>
-  <Column id=race_name/>
-  <Column id=race_date/>
-  <Column id=race_link contentType=link linkLabel="Race Details"/>
-</DataTable>
+{% table data="goat" wrap_titles=true page_size=25 search=true subtotals=false %}
+  {% dimension value="constructor_name" title="Constructor" link="constructor_link" /%}
+  {% dimension value="race_name" link="race_link" /%}
+  {% dimension value="race_date" date_grain="day" /%}
+  {% measure value="max(max_elo)" title="Max Elo" fmt="num0" sort="desc" /%}
+{% /table %}
 
 # Change over Time 📈
 
-<Dropdown data={goat} name=constructor_filter value=id label=constructor_name multiple=true defaultValue={['ferrari', 'mercedes', 'red-bull']}/>
+{% dropdown
+    data="goat"
+    id="constructor_filter"
+    value_column="id"
+    label_column="constructor_name"
+    order="max_elo desc"
+    multiple=true
+    search=true
+    initial_value=["ferrari", "mercedes", "red-bull"]
+/%}
 
 ```sql timeline
 select
-  row_number() over (order by elo_constructor.year, elo_constructor.round) as race_order,
-  elo_constructor.year,
-  elo_constructor.round,
   race.date,
-  race.official_name,
-  elo_constructor.constructor_id,
   elo_constructor.elo,
-  constructor.name as constructor_name,
-from f1_results.constructor
-  join f1_results.elo_constructor on constructor.id = elo_constructor.constructor_id
-  join f1_results.race on race.id = elo_constructor.race_id
+  constructor.name as constructor_name
+from constructor
+  join elo_constructor on constructor.id = elo_constructor.constructor_id
+  join race on race.id = elo_constructor.race_id
 where
-  constructor.id in ${inputs.constructor_filter.value}
+  constructor.id in {{constructor_filter}}
 ```
 
-```sql chart
-select
-  floor(min(elo) / 20) * 20 as yMin,
-  ceiling(max(elo) / 20) * 20 as yMax
-from ${timeline}
-```
-
-<LineChart
-  data={timeline}
-  x=date
-  y=elo
-  series=constructor_name
-  step=true
-  chartAreaHeight=500
-  yMin={chart[0].yMin}
-  yMax={chart[0].yMax}
-  echartsOptions={{
-      dataZoom: {
-          show: true,
-          bottom: 10
-      },
-      grid: {
-          bottom: 50
-      }
-  }}
-/>
-
+{% line_chart
+    data="timeline"
+    x="date"
+    y="avg(elo)"
+    series="constructor_name"
+    height=500
+    line_options={step="end"}
+    handle_missing="gaps"
+    y_axis_options={fit_to_data=true title="Elo"}
+    echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
+/%}

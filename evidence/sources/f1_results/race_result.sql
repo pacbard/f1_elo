@@ -1,1 +1,0 @@
-select * from race_result;

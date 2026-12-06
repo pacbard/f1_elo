@@ -1,12 +1,10 @@
-.evidence/template
-.svelte-kit
 build
-node_modules
 .DS_Store
-static/data
-*.options.yaml
-.vscode/settings.json
 .env
-.evidence/meta
-
 *.duckdb
+# legacy Evidence artifacts
+.evidence
+node_modules
+.packs
+.svelte-kit
+.vscode/settings.json
