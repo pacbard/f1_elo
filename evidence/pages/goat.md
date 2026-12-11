@@ -5,6 +5,20 @@ sidebar_position: 2
 
 # Greatest Of All Time 🐐
 
+```sql models
+select id, name, sort from elo_model
+```
+
+{% dropdown
+    data="models"
+    id="model"
+    value_column="id"
+    label_column="name"
+    order="sort"
+    initial_value="elo"
+    title="Rating model"
+/%}
+
 ```sql goat
 select
   driver.id,
@@ -20,6 +34,7 @@ from driver
   join elo_driver on elo_driver.driver_id = driver.id
   join race on race.id = elo_driver.race_id
   join grand_prix on grand_prix.id = race.grand_prix_id
+where elo_driver.model = {{model}}
 qualify row_number() over (partition by elo_driver.driver_id order by elo_driver.elo desc) = 1
 ```
 
@@ -54,6 +69,7 @@ from driver
   join race on race.id = elo_driver.race_id
 where
   driver.id in {{driver_filter}}
+  and elo_driver.model = {{model}}
 ```
 
 {% line_chart

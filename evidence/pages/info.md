@@ -7,31 +7,55 @@ sidebar_position: 7
 
 Inspired by this [YouTube Video](https://www.youtube.com/watch?v=U16a8tdrbII), I calculate the [Elo ratings](https://en.wikipedia.org/wiki/Elo_rating_system) for all F1 drivers.
 
-## Elo Rating System in F1: A Race-Based Approach
+## Rating Model
 
-Unlike the linked video, where Elo ratings were based on within-team matches, I calculate Elo ratings by race. This approach treats each Grand Prix as a standalone event where every driver-constructor pairing competes against all others.
+Every Grand Prix is scored like a round-robin chess tournament: each car is compared with every other car in the race. A finishing order of 20 cars produces 190 head-to-head results.
 
-### How it Works:
+### Driver + car
 
-1.  **Race as a "Match":** In this model, a race acts as a single event, where all driver-constructor pairings go head-to-head against each other and play a "match". The final Elo ratings are based on the average Elo results for all head-to-head matches for a race.
-2.  **Head-to-Head Comparisons:** For each race, every driver's finishing position is compared against every other driver's position.
-3.  **Win/Loss Determination:** If a driver finishes ahead of another driver, it's considered a "win" in their head-to-head match. Conversely, finishing behind another driver is a "loss."
-4.  **Elo Adjustment:** The Elo rating of each driver is adjusted after each race based on the outcomes of these head-to-head matches. The magnitude of the adjustment depends on the difference in Elo ratings between the two drivers and the outcome of the match.
-5. **Averaging Driver and Constructor Elo:** In order to account for the driver-constructor pairing, the Elo scores for the driver and the constructor are averaged together when calculating the Elo score. This means that a driver's performance is not only based on their own skill, but also the performance of the car they are driving.
-6. **Elo Carry Over:** Elo ratings are calculated at the end of each race, and Elo ratings are pushed forward to the following races. This means that a driver's performance in one race will affect their Elo rating in the next race.
+A result is driven by two things: the driver and the car. Each car on the grid is a two-member team.
 
-### Example:
+*   **Driver.** One rating for the whole career.
+*   **Car.** One rating per constructor and season (the 2023 Red Bull is not the 2019 Red Bull). At the start of each season the car rating is pulled back toward the average.
 
-For example, if a driver ends the race in 5th position out of 12 drivers, they have lost 4 matches with drivers who placed ahead of them and won 7 matches against drivers who placed behind them. These wins and losses are then used to adjust the driver's Elo rating.
+Teammates share a car, so their head-to-head measures only the drivers. Gaps between teams are split between driver and car. Over a career, a driver who keeps beating teammates and doing well in several different cars builds a rating that the car can't explain.
 
-### Key Differences from Traditional Elo:
+### Which results count
 
-*   **Multi-Player Matches:** Traditional Elo is designed for two-player games. This system adapts it to multi-player races.
-*   **Race-Centric:** Instead of focusing on individual duels, the focus is on the overall race outcome.
-*   **Constructor Influence:** The Elo rating is a combination of the driver's skill and the constructor's performance.
+*   **Non-starters** (DNQ, DNPQ, DNS) are left out, as are the Indianapolis 500 and shared cars.
+*   **Car failures** (engine, gearbox, technical disqualification, ...) update the car's rating only. The driver's rating doesn't move.
+*   **Driver retirements** (accident, collision, spin, ...) count as a normal result, ordered by laps completed.
+*   **Illness, injury and withdrawals** are left out.
+
+## Two Models
+
+Use the **Rating model** selector on any page to switch between the two models.
+
+### Elo (driver + car)
+
+*   The expected head-to-head score uses the **sum** of driver and car ratings: `E = 1 / (1 + 10^((S_opponent − S_driver) / 400))`.
+*   After each race, the average `actual − expected` across all opponents updates both members of the team, with **K = 32 for the driver** and **K = 96 for the car**. Cars move fast; driver skill moves slowly.
+*   Between seasons, car ratings keep 85% of their distance from 1000, and driver ratings keep 90%.
+*   Head-to-heads involving a failed car update the cars only.
+
+These parameters minimise the log-loss of next-race head-to-head predictions since 1980.
+
+### OpenSkill (Plackett-Luce)
+
+*   The [OpenSkill](https://openskill.me) Plackett-Luce model rates the whole finishing order at once. Each rating has a mean (μ) and an uncertainty (σ).
+*   Credit is split by uncertainty: whoever is less certain moves more. A new car-season starts with a high σ, so early-season results mostly rate the car. A veteran driver's rating is well established and moves less.
+*   Car μ is reset partway toward the average every season, and car σ is raised again.
+*   Ratings are shown on the Elo scale (1000 + a fitted multiple of μ − 25), so a rating gap has the same meaning in both models.
+
+OpenSkill predicts the next race slightly worse than the tuned Elo (pairwise log-loss 0.562 vs 0.543 since 1980). It is still a useful second opinion: it rates finishing orders natively and shows how certain each rating is.
+
+### Columns
+
+*   **HtH Wins**: number of cars beaten in the race.
+*   **HtH Expected**: number of cars the model expected the entry to beat before the race.
 
 ## Project Details
 
 ### Data Source:
 
-The data for this project is sourced from the [Ergast F1 API](http://ergast.com/mrd/), which provides comprehensive historical data on Formula 1 racing, including race results, driver statistics, and constructor information.
+The data for this project is sourced from [F1DB](https://github.com/f1db/f1db), an open database of Formula 1 history including race results, retirement reasons, drivers and constructors.

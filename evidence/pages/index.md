@@ -11,6 +11,20 @@ select distinct year from elo_driver order by year desc
 
 {% dropdown data="seasons" id="season" value_column="year" order="year desc" select_first=true title="Season" /%}
 
+```sql models
+select id, name, sort from elo_model
+```
+
+{% dropdown
+    data="models"
+    id="model"
+    value_column="id"
+    label_column="name"
+    order="sort"
+    initial_value="elo"
+    title="Rating model"
+/%}
+
 ```sql races
 select
   race.id,
@@ -46,6 +60,7 @@ from driver
   join grand_prix on grand_prix.id = race.grand_prix_id
 where
   race.year = {{season}}
+  and elo.model = {{model}}
 ```
 
 ```sql team_standings
@@ -68,6 +83,7 @@ from constructor
   join grand_prix on grand_prix.id = race.grand_prix_id
 where
   race.year = {{season}}
+  and elo.model = {{model}}
 ```
 
 ## Races

@@ -20,6 +20,20 @@ from driver
     title="Driver"
 /%}
 
+```sql models
+select id, name, sort from elo_model
+```
+
+{% dropdown
+    data="models"
+    id="model"
+    value_column="id"
+    label_column="name"
+    order="sort"
+    initial_value="elo"
+    title="Rating model"
+/%}
+
 ```sql driver_elo
 select
   driver.name as driver_name,
@@ -31,6 +45,7 @@ select
   elo.elo_change,
   elo.R,
   elo.E,
+  case when elo.car_failure then 'Car failure' end as note,
   '/race?race=' || race.id as race_link
 from driver
   join elo_driver as elo on driver.id = elo.driver_id
@@ -38,6 +53,7 @@ from driver
   join grand_prix on grand_prix.id = race.grand_prix_id
 where
   driver.id = {{driver}}
+  and elo.model = {{model}}
 ```
 
 # Stats for {% value data="driver_elo" value="driver_name" limit=1 /%}
@@ -64,6 +80,9 @@ where
   {% dimension value="round" fmt="num0" /%}
   {% measure value="sum(elo)" title="Elo" fmt="num0" /%}
   {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
+  {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
+  {% dimension value="note" title="Note" /%}
 {% /table %}
 
 # Teams
@@ -96,6 +115,7 @@ from constructor
   join race_result on race_result.race_id = elo.race_id and race_result.constructor_id = constructor.id
 where
   race_result.driver_id = {{driver}}
+  and elo.model = {{model}}
   [[ and constructor.id in {{team_filter}} ]]
 ```
 

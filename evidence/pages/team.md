@@ -20,6 +20,20 @@ from constructor
     title="Constructor"
 /%}
 
+```sql models
+select id, name, sort from elo_model
+```
+
+{% dropdown
+    data="models"
+    id="model"
+    value_column="id"
+    label_column="name"
+    order="sort"
+    initial_value="elo"
+    title="Rating model"
+/%}
+
 ```sql constructor_elo
 select
   constructor.name as constructor_name,
@@ -38,6 +52,7 @@ from constructor
   join grand_prix on grand_prix.id = race.grand_prix_id
 where
   constructor.id = {{team}}
+  and elo.model = {{model}}
 ```
 
 # Stats for {% value data="constructor_elo" value="constructor_name" limit=1 /%}
@@ -99,6 +114,7 @@ from driver
   join race_result on race_result.race_id = elo.race_id and race_result.driver_id = driver.id
 where
   race_result.constructor_id = {{team}}
+  and elo.model = {{model}}
   [[ and driver.id in {{driver_filter}} ]]
 ```
 

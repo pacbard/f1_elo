@@ -24,6 +24,20 @@ where race.id in (select race_id from elo_driver)
     title="Race"
 /%}
 
+```sql models
+select id, name, sort from elo_model
+```
+
+{% dropdown
+    data="models"
+    id="model"
+    value_column="id"
+    label_column="name"
+    order="sort"
+    initial_value="elo"
+    title="Rating model"
+/%}
+
 ```sql race_driver
 select
   driver.name,
@@ -31,10 +45,12 @@ select
   elo_driver.elo_change,
   elo_driver.R as position,
   elo_driver.E as expected,
+  case when elo_driver.car_failure then 'Car failure' end as note,
   '/driver?driver=' || driver.id as driver_link
 from elo_driver
   join driver on driver.id = elo_driver.driver_id
 where elo_driver.race_id = {{race}}
+  and elo_driver.model = {{model}}
 ```
 
 ```sql race_constructor
@@ -48,6 +64,7 @@ select
 from elo_constructor
   join constructor on constructor.id = elo_constructor.constructor_id
 where elo_constructor.race_id = {{race}}
+  and elo_constructor.model = {{model}}
 ```
 
 # Race Results for the {% value data="races" value="label" limit=1 where="id = {{race}}" /%}
@@ -60,6 +77,7 @@ where elo_constructor.race_id = {{race}}
   {% measure value="sum(elo)" title="Elo" fmt="num0" /%}
   {% measure value="sum(position)" title="HtH Wins" fmt="num0" sort="desc" /%}
   {% measure value="sum(expected)" title="HtH Expected" fmt="num1" /%}
+  {% dimension value="note" title="Note" /%}
 {% /table %}
 
 ## Constructor Results
