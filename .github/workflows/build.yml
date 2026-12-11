@@ -118,6 +118,10 @@ jobs:
       if: steps.evidence-cache.outputs.cache-hit != 'true'
       working-directory: .evidence-cli
       run: |
+        # svelte-sonner 1.1.0 pulls runed 0.28, whose package exports have no
+        # "default" condition, so the adapter's `bun build` cannot resolve it.
+        # runed 0.31+ adds one.
+        pnpm pkg set 'pnpm.overrides.svelte-sonner>runed=^0.31.1'
         pnpm install --no-frozen-lockfile
         pnpm cli:build
 
