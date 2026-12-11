@@ -1,9 +1,9 @@
 ---
-title: Constructor Elo Ratings 🏁
+title: Constructor Ratings 🏁
 sidebar_position: 3
 ---
 
-# Constructor Elo Ratings 🏁
+# Constructor Ratings 🏁
 
 Car ratings are reset toward the average at the start of every season, so a constructor's peak belongs to one specific car.
 
@@ -44,7 +44,7 @@ qualify row_number() over (partition by elo_constructor.constructor_id order by 
   {% dimension value="best_season" title="Season" fmt="0" /%}
   {% dimension value="race_name" link="race_link" /%}
   {% dimension value="race_date" date_grain="day" /%}
-  {% measure value="max(max_elo)" title="Max Elo" fmt="num0" sort="desc" /%}
+  {% measure value="max(max_elo)" title="Max Rating" fmt="num0" sort="desc" /%}
 {% /table %}
 
 # Change over Time 📈
@@ -81,6 +81,6 @@ where
     height=500
     line_options={step="end"}
     handle_missing="gaps"
-    y_axis_options={fit_to_data=true title="Elo"}
+    y_axis_options={fit_to_data=true title="Rating"}
     echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
 /%}

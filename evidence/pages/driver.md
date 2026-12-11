@@ -58,8 +58,8 @@ where
 
 # Stats for {% value data="driver_elo" value="driver_name" limit=1 /%}
 
-{% big_value data="driver_elo" value="max(elo)" title="Max Elo" fmt="num0" /%}
-{% big_value data="driver_elo" value="min(elo)" title="Min Elo" fmt="num0" /%}
+{% big_value data="driver_elo" value="max(elo)" title="Max Rating" fmt="num0" /%}
+{% big_value data="driver_elo" value="min(elo)" title="Min Rating" fmt="num0" /%}
 
 {% line_chart
     data="driver_elo"
@@ -69,7 +69,7 @@ where
     height=500
     line_options={step="end"}
     handle_missing="gaps"
-    y_axis_options={fit_to_data=true title="Elo"}
+    y_axis_options={fit_to_data=true title="Rating"}
     echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
 /%}
 
@@ -78,8 +78,8 @@ where
   {% dimension value="short_name" title="Race" link="race_link" /%}
   {% dimension value="year" fmt="0" /%}
   {% dimension value="round" fmt="num0" /%}
-  {% measure value="sum(elo)" title="Elo" fmt="num0" /%}
-  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(elo)" title="Rating" fmt="num0" /%}
+  {% measure value="sum(elo_change)" title="Rating Change" fmt="num1" viz="delta" /%}
   {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
   {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
   {% dimension value="note" title="Note" /%}
@@ -127,6 +127,6 @@ where
     height=500
     line_options={step="end"}
     handle_missing="gaps"
-    y_axis_options={fit_to_data=true title="Elo"}
+    y_axis_options={fit_to_data=true title="Rating"}
     echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
 /%}

@@ -1,9 +1,9 @@
 ---
-title: F1 Elo Ratings 🏎️
+title: F1 Ratings 🏎️
 sidebar_position: 1
 ---
 
-# F1 Elo Ratings 🏎️
+# F1 Ratings 🏎️
 
 ```sql seasons
 select distinct year from elo_driver order by year desc
@@ -99,8 +99,8 @@ where
 {% table data="driver_standings" subtotals=true collapsible=true show_total_row=false page_size=200 %}
   {% dimension value="driver_name" title="Driver" link="driver_link" /%}
   {% dimension value="short_name" title="Race" link="race_link" /%}
-  {% measure value="avg(elo)" title="Elo" fmt="num0" sort="desc" /%}
-  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="avg(elo)" title="Rating" fmt="num0" sort="desc" /%}
+  {% measure value="sum(elo_change)" title="Rating Change" fmt="num1" viz="delta" /%}
   {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
   {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
 {% /table %}
@@ -115,7 +115,7 @@ where
     height=500
     line_options={step="end"}
     handle_missing="gaps"
-    y_axis_options={fit_to_data=true title="Elo"}
+    y_axis_options={fit_to_data=true title="Rating"}
     echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
 /%}
 
@@ -126,8 +126,8 @@ where
 {% table data="team_standings" subtotals=true collapsible=true show_total_row=false page_size=200 %}
   {% dimension value="constructor_name" title="Constructor" link="team_link" /%}
   {% dimension value="short_name" title="Race" link="race_link" /%}
-  {% measure value="avg(elo)" title="Elo" fmt="num0" sort="desc" /%}
-  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
+  {% measure value="avg(elo)" title="Rating" fmt="num0" sort="desc" /%}
+  {% measure value="sum(elo_change)" title="Rating Change" fmt="num1" viz="delta" /%}
   {% measure value="sum(R)" title="HtH Wins" fmt="num0" /%}
   {% measure value="sum(E)" title="HtH Expected" fmt="num1" /%}
 {% /table %}
@@ -142,7 +142,7 @@ where
     height=500
     line_options={step="end"}
     handle_missing="gaps"
-    y_axis_options={fit_to_data=true title="Elo"}
+    y_axis_options={fit_to_data=true title="Rating"}
     echarts_options={dataZoom=[{type="slider" bottom=10}] grid={bottom=50}}
 /%}
 

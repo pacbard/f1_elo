@@ -73,8 +73,8 @@ where elo_constructor.race_id = {{race}}
 
 {% table data="race_driver" page_size=50 subtotals=false %}
   {% dimension value="name" title="Driver" link="driver_link" /%}
-  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
-  {% measure value="sum(elo)" title="Elo" fmt="num0" /%}
+  {% measure value="sum(elo_change)" title="Rating Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(elo)" title="Rating" fmt="num0" /%}
   {% measure value="sum(position)" title="HtH Wins" fmt="num0" sort="desc" /%}
   {% measure value="sum(expected)" title="HtH Expected" fmt="num1" /%}
   {% dimension value="note" title="Note" /%}
@@ -84,8 +84,8 @@ where elo_constructor.race_id = {{race}}
 
 {% table data="race_constructor" page_size=50 subtotals=false %}
   {% dimension value="name" title="Constructor" link="constructor_link" /%}
-  {% measure value="sum(elo_change)" title="Elo Change" fmt="num1" viz="delta" /%}
-  {% measure value="sum(elo)" title="Elo" fmt="num0" /%}
+  {% measure value="sum(elo_change)" title="Rating Change" fmt="num1" viz="delta" /%}
+  {% measure value="sum(elo)" title="Rating" fmt="num0" /%}
   {% measure value="sum(position)" title="HtH Wins" fmt="num1" sort="desc" /%}
   {% measure value="sum(expected)" title="HtH Expected" fmt="num1" /%}
 {% /table %}
