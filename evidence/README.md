@@ -1,4 +1,4 @@
-# F1 Elo – Evidence site
+# F1 Ratings – Evidence site
 
 Built with a patched [Evidence](https://github.com/evidence-dev/evidence) CLI: upstream `main`
 plus the `duckdb-connection` and `static-export` branches from

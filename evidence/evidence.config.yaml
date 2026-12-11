@@ -1,5 +1,5 @@
 project:
-  name: "F1 Elo"
+  name: "F1 Ratings"
   evidence: "0.12.2"
 
 pages: ./pages
